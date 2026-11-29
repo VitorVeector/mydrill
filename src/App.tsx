@@ -1,12 +1,15 @@
-function App() {
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import Splash from "./pages/splash";
+import Home from "./pages/home";
+
+export default function App() {
     return (
-        <>
-            <section id="center">
-                <h1>Teste</h1>
-                <section id="spacer"></section>
-            </section>
-        </>
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<Splash />} />
+                <Route path="/home" element={<Home />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        </BrowserRouter>
     );
 }
-
-export default App;
