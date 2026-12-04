@@ -1,43 +1,37 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { keyframes } from "@emotion/react";
-import { Box, Center, Heading, Image, Text, VStack } from "@chakra-ui/react";
+import { Box, Center, Image, Text, VStack } from "@chakra-ui/react";
 import textLogo from "../../assets/TextOnlyLogo.png";
 
-const SPLASH_DURATION = 8000; // milissegundos
-const FADE_OUT = 900;
+const SPLASH_DURATION = 4500000; // milissegundos
+const FADE_OUT = 700;
 
 const MESSAGES = [
-    "Iniciando o app...",
-    "Preparando seu ambiente...",
-    "Carregando recursos...",
-    "Quase lá...",
+    "iniciando o app...",
+    "preparando seu ambiente...",
+    "carregando recursos...",
+    "quase lá...",
 ];
 
-const spin = keyframes`
-    to { transform: rotate(360deg); }
-`;
-const spinReverse = keyframes`
-    to { transform: rotate(-360deg); }
-`;
-const pulse = keyframes`
-    0%, 100% { opacity: 0.35; transform: scale(1); }
-    50% { opacity: 0.75; transform: scale(1.15); }
-`;
-const float = keyframes`
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-`;
-const fill = keyframes`
-    from { width: 0%; }
-    to { width: 100%; }
-`;
+// Cores de apoio (troque aqui para mudar o clima da tela toda)
+const DOTS = ["brand.400", "teal.300", "cyan.300"];
+const BLOBS = [
+    { color: "brand.500", size: "460px", top: "-12%", left: "-8%", opacity: 0.13, duration: "6s" },
+    { color: "teal.400", size: "420px", bottom: "-14%", right: "-6%", opacity: 0.12, duration: "10s" },
+    { color: "cyan.300", size: "300px", top: "45%", right: "22%", opacity: 0.07, duration: "15s" },
+];
+
 const drift = keyframes`
-    0%, 100% { transform: translate(0, 0); }
-    50% { transform: translate(30px, -20px); }
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, -30px) scale(1.20); }
+`;
+const bounce = keyframes`
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+    40% { transform: translateY(-9px); opacity: 1; }
 `;
 const fadeUp = keyframes`
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 `;
 
@@ -75,137 +69,61 @@ export default function Splash() {
             position="relative"
             overflow="hidden"
             opacity={leaving ? 0 : 1}
-            transition={`opacity ${FADE_OUT}ms ease`}
+            transform={leaving ? "scale(1.03)" : "scale(1)"}
+            transition={`opacity ${FADE_OUT}ms ease, transform ${FADE_OUT}ms ease`}
         >
-            {/* Grade de fundo, esmaecida nas bordas */}
-            <Box
-                position="absolute"
-                inset="0"
-                opacity={0.5}
-                backgroundImage="linear-gradient(var(--chakra-colors-gray-800) 1px, transparent 1px), linear-gradient(90deg, var(--chakra-colors-gray-800) 1px, transparent 1px)"
-                backgroundSize="48px 48px"
-                maskImage="radial-gradient(ellipse at center, black 20%, transparent 70%)"
-            />
-
-            {/* Brilhos coloridos */}
-            <Box
-                position="absolute"
-                top="-10%"
-                left="-5%"
-                boxSize="420px"
-                borderRadius="full"
-                bg="brand.500"
-                opacity={0.14}
-                filter="blur(110px)"
-                animation={`${drift} 9s ease-in-out infinite`}
-            />
-            <Box
-                position="absolute"
-                bottom="-15%"
-                right="-5%"
-                boxSize="460px"
-                borderRadius="full"
-                bg="brand.700"
-                opacity={0.22}
-                filter="blur(120px)"
-                animation={`${drift} 11s ease-in-out infinite reverse`}
-            />
-            <Box
-                position="absolute"
-                top="40%"
-                right="25%"
-                boxSize="260px"
-                borderRadius="full"
-                bg="brand.300"
-                opacity={0.08}
-                filter="blur(100px)"
-            />
+            {/* Manchas de cor suaves */}
+            {BLOBS.map((b, i) => (
+                <Box
+                    key={i}
+                    position="absolute"
+                    top={b.top}
+                    left={b.left}
+                    bottom={b.bottom}
+                    right={b.right}
+                    boxSize={b.size}
+                    borderRadius="full"
+                    bg={b.color}
+                    opacity={b.opacity}
+                    filter="blur(120px)"
+                    animation={`${drift} ${b.duration} ease-in-out infinite`}
+                />
+            ))}
 
             {/* Conteúdo */}
-            <VStack gap="10" position="relative" zIndex={1} px="6">
-                {/* Logo com anéis */}
-                <Box
-                    position="relative"
-                    boxSize="190px"
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    animation={`${float} 4s ease-in-out infinite`}
-                >
-                    {/* Aura */}
-                    <Box
-                        position="absolute"
-                        boxSize="150px"
-                        borderRadius="full"
-                        bg="brand.500"
-                        filter="blur(45px)"
-                        animation={`${pulse} 2.4s ease-in-out infinite`}
-                    />
-                    {/* Anel externo (verde) */}
-                    <Box
-                        position="absolute"
-                        inset="0"
-                        borderRadius="full"
-                        borderWidth="2px"
-                        borderColor="transparent"
-                        borderTopColor="brand.500"
-                        borderRightColor="brand.500/40"
-                        animation={`${spin} 2.2s linear infinite`}
-                    />
-                    {/* Anel interno (roxo) */}
-                    <Box
-                        position="absolute"
-                        inset="14px"
-                        borderRadius="full"
-                        borderWidth="2px"
-                        borderColor="transparent"
-                        borderBottomColor="brand.700"
-                        borderLeftColor="brand.700/40"
-                        animation={`${spinReverse} 3.2s linear infinite`}
-                    />
+            <VStack gap="12" position="relative" zIndex={1} px="6">
+                {/* Cartão da logo */}
+                
                     <Image
                         src={textLogo}
                         alt="MyDrill"
-                        boxSize="100px"
+                        w="150px"
+                        h="auto"
+                        maxH="80px"
                         objectFit="contain"
-                        position="relative"
+                        animation={`${fadeUp} 0.8s ease both`}
                     />
-                </Box>
 
-                {/* Nome com gradiente */}
-                <VStack gap="2" animation={`${fadeUp} 0.9s ease both`}>
-                    <Heading
-                        size="4xl"
-                        letterSpacing="tight"
-                        fontWeight="extrabold"
-                        bgGradient="to-r"
-                        gradientFrom="brand.600"
-                        gradientVia="brand.500"
-                        gradientTo="brand.300"
-                        bgClip="text"
-                        color="transparent"
-                    >
-                        MyDrill
-                    </Heading>
-                    <Text color="fg.subtle" letterSpacing="0.3em" textTransform="uppercase" fontSize="xs">
-                        Bem-vindo
-                    </Text>
-                </VStack>
-
-                {/* Progresso */}
-                <VStack gap="3" w="260px">
-                    <Box w="full" h="4px" bg="gray.800" borderRadius="full" overflow="hidden">
-                        <Box
-                            h="full"
-                            borderRadius="full"
-                            bgGradient="to-r"
-                            gradientFrom="brand.500"
-                            gradientTo="cyan.300"
-                            boxShadow="0 0 12px var(--chakra-colors-brand-500)"
-                            animation={`${fill} ${SPLASH_DURATION}ms cubic-bezier(0.4, 0, 0.2, 1) forwards`}
-                        />
+                {/* Pontinhos + mensagem */}
+                <VStack gap="4" animation={`${fadeUp} 0.8s ease 0.4s both`}>
+                    <Box display="flex" gap="2.5">
+                        {DOTS.map((color, i) => (
+                            <Box
+                                key={i}
+                                boxSize="10px"
+                                borderRadius="full"
+                                bg={color}
+                                animation={`${bounce} 1.3s ease-in-out ${i * 0.16}s infinite`}
+                            />
+                        ))}
                     </Box>
-                    <Text key={messageIndex} color="fg.muted" fontSize="sm" animation={`${fadeUp} 0.4s ease both`}>
+                    <Text
+                        key={messageIndex}
+                        color="fg.muted"
+                        fontSize="sm"
+                        letterSpacing="0.08em"
+                        animation={`${fadeUp} 0.4s ease both`}
+                    >
                         {MESSAGES[messageIndex]}
                     </Text>
                 </VStack>
